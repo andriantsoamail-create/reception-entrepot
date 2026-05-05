@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0C447C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Réception" />
+  <meta name="description" content="Application de réception de produits — Entrepôt" />
+  <title>Réception Entrepôt</title>
+
+  <style>
+    :root {
+      --blue-900: #042C53;
+      --blue-800: #0C447C;
+      --blue-600: #185FA5;
+      --blue-200: #B5D4F4;
+      --blue-50:  #E6F1FB;
+      --green-800: #27500A;
+      --green-600: #3B6D11;
+      --green-400: #1D9E75;
+      --green-50:  #EAF3DE;
+      --red-800:  #791F1F;
+      --red-600:  #A32D2D;
+      --red-400:  #E24B4A;
+      --red-50:   #FCEBEB;
+      --amber-800: #633806;
+      --amber-50:  #FAEEDA;
+      --gray-700: #444441;
+      --gray-500: #5F5E5A;
+      --gray-300: #B4B2A9;
+      --gray-100: #D3D1C7;
+      --gray-50:  #F1EFE8;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #E2E5EB;
+      --text: #1A1D23;
+      --text-muted: #6B7280;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue-800);
+      color: #fff;
+      padding: 14px 20px;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    header h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+    header p  { font-size: 12px; opacity: 0.75; margin-top: 1px; }
+
+    /* ── Main layout ── */
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+    /* ── Card / Step ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--blue-600); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    /* ── Form grid ── */
+    .form-grid { display: grid; gap: 12px; }
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 500px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px var(--blue-50);
+      background: #fff;
+    }
+
+    /* ── Product table ── */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    thead th {
+      text-align: left; padding: 8px 8px;
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .04em;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      background: var(--bg);
+    }
+    tbody td { padding: 6px 8px; border-bottom: 1px solid var(--gray-50); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #FAFBFC; }
+
+    .cat-row td {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--blue-800);
+      background: var(--blue-50); padding: 5px 8px;
+    }
+
+    .qty-inp {
+      width: 62px; padding: 5px 6px; text-align: center;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 14px; background: var(--bg); color: var(--text);
+    }
+    .qty-inp:focus { outline: none; border-color: var(--blue-600); background: #fff; }
+
+    .etat-sel {
+      padding: 5px 6px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: 13px;
+      background: var(--bg); color: var(--text); width: 100%;
+    }
+    .etat-sel:focus { outline: none; border-color: var(--blue-600); }
+
+    .obs-inp {
+      width: 100%; padding: 5px 7px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: 13px;
+      background: var(--bg); color: var(--text);
+    }
+    .obs-inp:focus { outline: none; border-color: var(--blue-600); }
+
+    .btn-del {
+      background: none; border: none; cursor: pointer;
+      color: var(--red-400); font-size: 18px; padding: 4px 8px;
+      border-radius: var(--radius-sm); line-height: 1;
+      transition: background .15s;
+    }
+    .btn-del:hover { background: var(--red-50); }
+
+    /* ── Add product zone ── */
+    .add-zone {
+      margin-top: 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--gray-50);
+    }
+    .add-zone-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .add-zone-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px; align-items: end;
+    }
+    @media (max-width: 500px) {
+      .add-zone-grid { grid-template-columns: 1fr 1fr; }
+      .add-zone-grid .field:first-child { grid-column: 1 / -1; }
+      .add-zone-grid .btn-add { grid-column: 1 / -1; }
+    }
+    .add-zone .field label { font-size: 10px; }
+    .add-zone .field input, .add-zone .field select {
+      padding: 8px 10px; font-size: 14px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; padding: 11px 18px; border-radius: var(--radius);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: none; transition: all .15s; white-space: nowrap;
+      -webkit-appearance: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue-600); color: #fff; }
+    .btn-primary:hover { background: var(--blue-800); }
+    .btn-success { background: var(--green-400); color: #fff; }
+    .btn-success:hover { background: var(--green-600); }
+    .btn-outline {
+      background: #fff; color: var(--text-muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--gray-50); }
+    .btn-add {
+      background: var(--blue-600); color: #fff;
+      padding: 8px 14px; font-size: 13px;
+      border-radius: var(--radius-sm); border: none;
+      cursor: pointer; font-weight: 600; white-space: nowrap;
+      transition: background .15s;
+    }
+    .btn-add:hover { background: var(--blue-800); }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* PDF button states */
+    .btn-pdf { background: var(--blue-600); color: #fff; }
+    .btn-pdf:hover:not(:disabled) { background: var(--blue-800); }
+    .btn-pdf:disabled {
+      background: var(--gray-300); color: #fff;
+      cursor: not-allowed; opacity: 0.65;
+    }
+    .btn-pdf:disabled:active { transform: none; }
+
+    /* ── Actions bar ── */
+    .actions {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 4px; margin-bottom: 6px;
+    }
+    .actions .btn-success { flex: 1; min-width: 160px; }
+    .pdf-hint {
+      font-size: 12px; color: var(--text-muted);
+      text-align: center; padding: 4px 0 8px;
+    }
+
+    /* ── Summary card ── */
+    .summary { display: none; }
+    .summary.visible { display: block; }
+    .metrics-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+      margin: 12px 0;
+    }
+    .metric {
+      background: var(--bg); border-radius: var(--radius-sm);
+      padding: 12px 8px; text-align: center;
+    }
+    .metric-val { font-size: 26px; font-weight: 700; }
+    .metric-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .alert-box {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500;
+    }
+    .alert-ok   { background: var(--green-50); color: var(--green-800); }
+    .alert-warn { background: var(--amber-50); color: var(--amber-800); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--gray-700); color: #fff;
+      padding: 10px 20px; border-radius: 24px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md); transition: transform .3s ease; z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Install banner ── */
+    #install-banner {
+      display: none;
+      background: var(--blue-50); border: 1px solid var(--blue-200);
+      border-radius: var(--radius); padding: 12px 16px;
+      margin-bottom: 14px; align-items: center; gap: 12px;
+    }
+    #install-banner.visible { display: flex; }
+    #install-banner p { font-size: 13px; color: var(--blue-800); flex: 1; }
+    #install-banner p strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .btn-install {
+      background: var(--blue-600); color: #fff;
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-banner-close {
+      background: none; border: none; cursor: pointer;
+      font-size: 18px; color: var(--blue-600); flex-shrink: 0; padding: 0 4px;
+    }
+
+    @media (max-width: 400px) {
+      main { padding: 12px; }
+      .card { padding: 12px; }
+      .metrics-grid .metric-val { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">📦</div>
+  <div>
+    <h1>Réception Entrepôt</h1>
+    <p>Procédure de réception des produits</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- Install banner -->
+  <div id="install-banner">
+    <div>
+      <p><strong>Installer l'application</strong>Ajoutez l'app sur votre écran d'accueil pour un accès rapide.</p>
+    </div>
+    <button class="btn-install" id="btn-install-prompt">Installer</button>
+    <button class="btn-banner-close" onclick="document.getElementById('install-banner').classList.remove('visible')">×</button>
+  </div>
+
+  <!-- Étape 1 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">1</div>
+      <span class="card-title">Enregistrement du bon de réception</span>
+    </div>
+    <div class="form-grid cols-2">
+      <div class="field">
+        <label>N° bon de commande</label>
+        <input type="text" id="bon" placeholder="BC-2026-XXXX" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Responsable réception</label>
+        <input type="text" id="responsable" placeholder="Nom du responsable" autocomplete="off" />
+      </div>
+    </div>
+    <div class="form-grid cols-3" style="margin-top:12px">
+      <div class="field">
+        <label>Date de réception</label>
+        <input type="date" id="date" />
+      </div>
+      <div class="field">
+        <label>Heure</label>
+        <input type="time" id="heure" />
+      </div>
+      <div class="field">
+        <label>Fournisseur</label>
+        <input type="text" id="fournisseur" placeholder="Nom fournisseur" autocomplete="off" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Étape 2 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">2</div>
+      <span class="card-title">Rapport de réception — produits reçus</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:30%"><col style="width:10%"><col style="width:10%"><col style="width:14%"><col style="width:30%"><col style="width:6%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Qté att.</th>
+            <th>Qté reçue</th>
+            <th>État</th>
+            <th>Observation</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="product-body"></tbody>
+      </table>
+    </div>
+
+    <div class="add-zone">
+      <div class="add-zone-title">Ajouter un nouveau produit</div>
+      <div class="add-zone-grid">
+        <div class="field">
+          <label>Nom du produit</label>
+          <input type="text" id="np-name" placeholder="Ex: Fromage brie 200g" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="np-cat">
+            <option value="Yaourts">Yaourts</option>
+            <option value="Fromages fondus">Fromages fondus</option>
+            <option value="Crèmes">Crèmes</option>
+            <option value="Fromages" selected>Fromages</option>
+            <option value="Beurres">Beurres</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qté attendue</label>
+          <input type="number" id="np-qty" min="0" placeholder="0" />
+        </div>
+        <button class="btn-add" onclick="addNewProduct()">+ Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résumé -->
+  <div class="card summary" id="summary">
+    <div class="card-header" style="margin-bottom:0">
+      <div class="step-badge" style="background:var(--green-400)">✓</div>
+      <span class="card-title">Résumé de la réception</span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-val" id="s-total" style="color:var(--blue-600)">0</div>
+        <div class="metric-lbl">Produits saisis</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="s-ok" style="color:var(--green-400)">0</div>
+        <div class="metric-lbl">Conformes</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="s-nok" style="color:var(--red-400)">0</div>
+        <div class="metric-lbl">Non conformes</div>
+      </div>
+    </div>
+    <div class="alert-box" id="s-alert"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-outline" onclick="resetAll()">↺ Réinitialiser</button>
+    <button class="btn btn-pdf" id="btn-pdf" onclick="exportPDF()" disabled title="Validez la réception d'abord">
+      ⬇ Exporter PDF
+    </button>
+    <button class="btn btn-success" onclick="validate()">Valider la réception ✓</button>
+  </div>
+  <p class="pdf-hint" id="pdf-hint">L'export PDF sera disponible après validation.</p>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const ALL = [
+    {cat:"Yaourts",name:"Yaourt 1L"},
+    {cat:"Yaourts",name:"Yaourt 500ml"},
+    {cat:"Yaourts",name:"Yaourt Milki 220ml"},
+    {cat:"Fromages fondus",name:"Fromage fondue 220g"},
+    {cat:"Fromages fondus",name:"Fromage fondue 110g"},
+    {cat:"Crèmes",name:"Crème fraîche 1L"},
+    {cat:"Crèmes",name:"Crème fraîche 220ml"},
+    {cat:"Fromages",name:"Fromage fondu gaine 250g"},
+    {cat:"Fromages",name:"Fromage cosette 500g"},
+    {cat:"Fromages",name:"Fromage gouda 500g"},
+    {cat:"Fromages",name:"Fromage gruyère 500g"},
+    {cat:"Fromages",name:"Fromage gouda 100g"},
+    {cat:"Fromages",name:"Fromage gruyère 100g"},
+    {cat:"Fromages",name:"Fromage Mozza 100g"},
+    {cat:"Fromages",name:"Fromage jeune 100g"},
+    {cat:"Beurres",name:"Beurre 230g"},
+    {cat:"Beurres",name:"Beurre 200g"},
+    {cat:"Beurres",name:"Beurre 100g"},
+  ];
+
+  let products = ALL.map(p => ({...p, qty_expected:"", qty_received:"", etat:"bon", obs:""}));
+  let validated = false;
+
+  /* ── Render table ── */
+  function render() {
+    const tbody = document.getElementById("product-body");
+    tbody.innerHTML = "";
+    let lastCat = "";
+    products.forEach((p, i) => {
+      if (p.cat !== lastCat) {
+        const sep = document.createElement("tr");
+        sep.className = "cat-row";
+        sep.innerHTML = `<td colspan="6">${p.cat}</td>`;
+        tbody.appendChild(sep);
+        lastCat = p.cat;
+      }
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="font-size:13px;font-weight:500">${p.name}</td>
+        <td><input class="qty-inp" type="number" min="0" value="${p.qty_expected}" placeholder="—" onchange="upd(${i},'qty_expected',this.value)" /></td>
+        <td><input class="qty-inp" type="number" min="0" value="${p.qty_received}" placeholder="—" onchange="upd(${i},'qty_received',this.value)" /></td>
+        <td>
+          <select class="etat-sel" onchange="upd(${i},'etat',this.value)">
+            <option value="bon" ${p.etat==='bon'?'selected':''}>Bon</option>
+            <option value="endommage" ${p.etat==='endommage'?'selected':''}>Endommagé</option>
+            <option value="manquant" ${p.etat==='manquant'?'selected':''}>Manquant</option>
+          </select>
+        </td>
+        <td><input class="obs-inp" type="text" value="${p.obs}" placeholder="Note..." onchange="upd(${i},'obs',this.value)" /></td>
+        <td><button class="btn-del" onclick="del(${i})" title="Supprimer">×</button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function upd(i, f, v) {
+    products[i][f] = v;
+    if (validated) invalidate();
+  }
+
+  function del(i) {
+    products.splice(i, 1);
+    render();
+    if (validated) invalidate();
+  }
+
+  function invalidate() {
+    validated = false;
+    document.getElementById("summary").classList.remove("visible");
+    setPdfLocked(true);
+  }
+
+  function setPdfLocked(locked) {
+    const btn = document.getElementById("btn-pdf");
+    const hint = document.getElementById("pdf-hint");
+    btn.disabled = locked;
+    hint.style.display = locked ? "block" : "none";
+  }
+
+  /* ── Add new product ── */
+  function addNewProduct() {
+    const name = document.getElementById("np-name").value.trim();
+    const cat  = document.getElementById("np-cat").value;
+    const qty  = document.getElementById("np-qty").value;
+    if (!name) { document.getElementById("np-name").focus(); return; }
+    products.push({cat, name, qty_expected: qty, qty_received:"", etat:"bon", obs:""});
+    document.getElementById("np-name").value = "";
+    document.getElementById("np-qty").value  = "";
+    render();
+    if (validated) invalidate();
+    toast("Produit ajouté");
+  }
+
+  /* ── Reset ── */
+  function resetAll() {
+    if (!confirm("Réinitialiser toute la saisie ?")) return;
+    products = ALL.map(p => ({...p, qty_expected:"", qty_received:"", etat:"bon", obs:""}));
+    ["bon","responsable","fournisseur"].forEach(id => document.getElementById(id).value = "");
+    const now = new Date();
+    document.getElementById("date").value  = now.toISOString().split("T")[0];
+    document.getElementById("heure").value = now.toTimeString().slice(0,5);
+    document.getElementById("summary").classList.remove("visible");
+    setPdfLocked(true);
+    validated = false;
+    render();
+    toast("Formulaire réinitialisé");
+  }
+
+  /* ── Validate ── */
+  function validate() {
+    const bon  = document.getElementById("bon").value.trim();
+    const resp = document.getElementById("responsable").value.trim();
+    const date = document.getElementById("date").value;
+    const h    = document.getElementById("heure").value;
+    if (!bon || !resp || !date || !h) {
+      toast("⚠ Remplissez tous les champs de l'étape 1");
+      return;
+    }
+    const saisies = products.filter(p => p.qty_received !== "");
+    const total   = saisies.length;
+    const ok      = saisies.filter(p => p.etat === "bon").length;
+    const nok     = total - ok;
+
+    document.getElementById("s-total").textContent = total;
+    document.getElementById("s-ok").textContent    = ok;
+    document.getElementById("s-nok").textContent   = nok;
+
+    const alEl = document.getElementById("s-alert");
+    const dateStr = new Date(date + "T00:00").toLocaleDateString("fr-FR");
+    if (nok === 0) {
+      alEl.className = "alert-box alert-ok";
+      alEl.textContent = `Réception conforme. Bon n° ${bon} validé par ${resp} le ${dateStr} à ${h}.`;
+    } else {
+      alEl.className = "alert-box alert-warn";
+      alEl.textContent = `${nok} produit(s) non conforme(s) détecté(s). Vérification requise avant validation finale.`;
+    }
+
+    document.getElementById("summary").classList.add("visible");
+    validated = true;
+    setPdfLocked(false);
+    toast("✓ Réception validée");
+    document.getElementById("summary").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ── Export PDF ── */
+  function exportPDF() {
+    if (!validated) return;
+    const bon   = document.getElementById("bon").value || "—";
+    const resp  = document.getElementById("responsable").value || "—";
+    const date  = document.getElementById("date").value || "—";
+    const heure = document.getElementById("heure").value || "—";
+    const fourn = document.getElementById("fournisseur").value || "—";
+    const dateStr = date !== "—" ? new Date(date + "T00:00").toLocaleDateString("fr-FR") : "—";
+
+    const cats = [...new Set(products.map(p => p.cat))];
+    let rows = "";
+    cats.forEach(cat => {
+      rows += `<tr class="cat-hdr"><td colspan="5">${cat}</td></tr>`;
+      products.filter(p => p.cat === cat).forEach(p => {
+        const ec = p.etat==='bon'?'#27500A':p.etat==='endommage'?'#791F1F':'#633806';
+        const eb = p.etat==='bon'?'#EAF3DE':p.etat==='endommage'?'#FCEBEB':'#FAEEDA';
+        const etLbl = p.etat==='bon'?'Bon':p.etat==='endommage'?'Endommagé':'Manquant';
+        rows += `<tr>
+          <td>${p.name}</td>
+          <td class="center">${p.qty_expected||'—'}</td>
+          <td class="center">${p.qty_received||'—'}</td>
+          <td class="center"><span style="background:${eb};color:${ec};padding:2px 10px;border-radius:4px;font-size:11px;font-weight:600">${etLbl}</span></td>
+          <td>${p.obs||''}</td>
+        </tr>`;
+      });
+    });
+
+    const total = products.filter(p=>p.qty_received!=="").length;
+    const ok    = products.filter(p=>p.etat==='bon'&&p.qty_received!=="").length;
+    const nok   = total - ok;
+    const genDate = new Date().toLocaleDateString('fr-FR');
+    const genTime = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Rapport Réception ${bon}</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;padding:28px 32px;color:#1a1a1a;font-size:13px}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;padding-bottom:16px;border-bottom:2px solid #0C447C}
+  .header h1{font-size:20px;font-weight:700;color:#0C447C;margin-bottom:3px}
+  .header .sub{font-size:11px;color:#888}
+  .header .logo{font-size:28px}
+  .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .info-box{background:#F4F6F9;border-radius:6px;padding:9px 13px}
+  .info-lbl{font-size:10px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+  .info-val{font-size:13px;font-weight:600;color:#1a1a1a}
+  table{width:100%;border-collapse:collapse;margin-top:4px}
+  th{text-align:left;padding:8px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#555;border-bottom:2px solid #ddd;background:#F9FAFB}
+  td{padding:6px 9px;border-bottom:1px solid #eee;font-size:12px;vertical-align:middle}
+  .center{text-align:center}
+  .cat-hdr td{background:#E6F1FB;color:#0C447C;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:5px 9px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
+  .metric{text-align:center;background:#F4F6F9;border-radius:6px;padding:12px}
+  .metric-val{font-size:26px;font-weight:700}
+  .metric-lbl{font-size:10px;color:#888;margin-top:3px;font-weight:600;text-transform:uppercase}
+  .footer{margin-top:24px;padding-top:10px;border-top:1px solid #eee;display:flex;justify-content:space-between;font-size:10px;color:#bbb}
+  @media print{body{padding:15px 18px}@page{margin:1.2cm}}
+</style>
+</head><body>
+<div class="header">
+  <div>
+    <h1>Rapport de réception</h1>
+    <div class="sub">Généré le ${genDate} à ${genTime}</div>
+  </div>
+  <div class="logo">📦</div>
+</div>
+<div class="info-grid">
+  <div class="info-box"><div class="info-lbl">Bon de commande</div><div class="info-val">${bon}</div></div>
+  <div class="info-box"><div class="info-lbl">Responsable</div><div class="info-val">${resp}</div></div>
+  <div class="info-box"><div class="info-lbl">Fournisseur</div><div class="info-val">${fourn}</div></div>
+  <div class="info-box"><div class="info-lbl">Date de réception</div><div class="info-val">${dateStr}</div></div>
+  <div class="info-box"><div class="info-lbl">Heure</div><div class="info-val">${heure}</div></div>
+</div>
+<table>
+  <thead><tr><th style="width:32%">Produit</th><th class="center" style="width:11%">Qté attendue</th><th class="center" style="width:11%">Qté reçue</th><th class="center" style="width:14%">État</th><th>Observation</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+<div class="metrics">
+  <div class="metric"><div class="metric-val" style="color:#185FA5">${total}</div><div class="metric-lbl">Produits saisis</div></div>
+  <div class="metric"><div class="metric-val" style="color:#1D9E75">${ok}</div><div class="metric-lbl">Conformes</div></div>
+  <div class="metric"><div class="metric-val" style="color:#E24B4A">${nok}</div><div class="metric-lbl">Non conformes</div></div>
+</div>
+<div class="footer">
+  <span>Bon n° ${bon} — ${resp}</span>
+  <span>Entrepôt • Rapport de réception</span>
+</div>
+</body></html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) { toast("⚠ Autorisez les popups pour exporter le PDF"); return; }
+    win.document.write(html);
+    win.document.close();
+    win.onload = () => { win.focus(); win.print(); };
+  }
+
+  /* ── Toast ── */
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  /* ── PWA Install ── */
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("install-banner").classList.add("visible");
+  });
+  document.getElementById("btn-install-prompt").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") toast("Application installée !");
+    deferredPrompt = null;
+    document.getElementById("install-banner").classList.remove("visible");
+  });
+  window.addEventListener("appinstalled", () => {
+    document.getElementById("install-banner").classList.remove("visible");
+    toast("Application installée avec succès !");
+  });
+
+  /* ── Init ── */
+  const now = new Date();
+  document.getElementById("date").value  = now.toISOString().split("T")[0];
+  document.getElementById("heure").value = now.toTimeString().slice(0,5);
+  setPdfLocked(true);
+  render();
+
+  /* ── Service Worker (offline) ── */
+  if ("serviceWorker" in navigator) {
+    const swCode = `
+const CACHE = "reception-v1";
+const ASSETS = [location.href];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});`;
+    const blob = new Blob([swCode], {type:"application/javascript"});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+</script>
+</body>
+</html>
